@@ -1,0 +1,64 @@
+{% extends "public/base.html" %}
+{% set title = x.title ~ " | SAST Studio" %}
+{% set description = (m.explanation|truncate(150, true, "…")) %}
+{% set path = "/aprende/" ~ x.slug %}
+{% set og_type = "article" %}
+{% block content %}
+<nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a> › <a href="/aprende">Lecciones</a> › {{ x.name }}</nav>
+<article>
+  <h1>{{ x.title }}</h1>
+  <div class="meta">
+    <span class="sev sev-{{ x.sev_class }}">Severidad {{ x.severity }}</span>
+    {% for c in m.cwe %}<a href="https://cwe.mitre.org/data/definitions/{{ c.split('-')[1] }}.html">{{ c }}</a>{% endfor %}
+    {% for o in m.owasp %}<span>OWASP {{ o }}</span>{% endfor %}
+    <span>{{ x.lang }}</span>
+    <span>Revisado el <time datetime="{{ updated }}">{{ updated }}</time></span>
+  </div>
+
+  <p class="lead"><strong>{{ x.name }}</strong> ({{ m.cwe|join(", ") }}): {{ m.explanation|codigo }}</p>
+
+  <h2>Cómo corregirla</h2>
+  <p>{{ m.remediation|codigo }}</p>
+
+  {% if m.example_bad or m.example_good %}
+  <h2>Ejemplo: código vulnerable y corregido</h2>
+  <div class="examples">
+    {% if m.example_bad %}<figure class="bad"><figcaption>✕ Vulnerable</figcaption><pre><code>{{ m.example_bad }}</code></pre></figure>{% endif %}
+    {% if m.example_good %}<figure class="good"><figcaption>✓ Corregido</figcaption><pre><code>{{ m.example_good }}</code></pre></figure>{% endif %}
+  </div>
+  {% endif %}
+
+  <h2>Cómo la detecta SAST Studio</h2>
+  <p>Regla <code>{{ m.id }}</code>
+    {%- if x.heuristic %}: busca patrones de texto en {{ x.lang }}. Es una regla heurística, de confianza baja: revisa cada aviso.
+    {%- elif m.engine == "taint" %}: sigue el dato desde la entrada del usuario hasta el uso peligroso, también entre funciones del mismo archivo, y muestra ese recorrido en cada hallazgo.
+    {%- else %}: analiza el árbol sintáctico del código {{ x.lang }}.{% endif %}
+    Mensaje que verás: «{{ m.message.rstrip(".")|replace("{variant}", "…")|replace("{source}", "…")|replace("{sink}", "…")|codigo }}».</p>
+  <p>Si el aviso no aplica (un falso positivo), se puede ignorar en esa línea con un motivo:
+    <code>{% if m.languages == ("python",) %}#{% else %}//{% endif %} sast: ignore[{{ m.id }}] reason: …</code></p>
+
+  {% if x.retos %}
+  <div class="callout">
+    <strong>Practica:</strong>
+    {% for c in x.retos %}el reto «{{ c.title }}» ({{ c.level }}){% if not loop.last %}, {% endif %}{% endfor %}:
+    {{ x.retos[0].summary|codigo }}
+    <a href="/retos/{{ x.retos[0].id }}">Resolver el reto</a> (requiere iniciar sesión).
+  </div>
+  {% endif %}
+
+  {% if m.references %}
+  <h2>Para saber más</h2>
+  <ul>{% for r in m.references %}<li><a href="{{ r }}">{{ r.split("//", 1)[-1] }}</a></li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if related %}
+  <h2>Lecciones relacionadas</h2>
+  <ul>{% for y in related %}<li><a href="/aprende/{{ y.slug }}">{{ y.title }}</a></li>{% endfor %}</ul>
+  {% endif %}
+
+  <div class="cta">
+    <a class="btn primary" href="/login">Buscar esta vulnerabilidad en mi código</a>
+    <a class="btn" href="/aprende">Todas las lecciones</a>
+  </div>
+</article>
+{% endblock %}

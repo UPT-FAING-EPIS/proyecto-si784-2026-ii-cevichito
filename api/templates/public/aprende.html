@@ -1,0 +1,26 @@
+{% extends "public/base.html" %}
+{% set title = "Lecciones de seguridad: cómo corregir cada vulnerabilidad | SAST Studio" %}
+{% set description = "Lecciones gratuitas para corregir vulnerabilidades: inyección SQL, inyección de comandos, XSS, path traversal, secretos en el código, criptografía débil y más, con ejemplos." %}
+{% set path = "/aprende" %}
+{% block content %}
+<nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a> › Lecciones</nav>
+<h1>Lecciones de seguridad: cómo corregir cada vulnerabilidad</h1>
+<p class="lead">Cada lección explica una vulnerabilidad que detecta SAST Studio: qué ocurre, por qué es peligrosa y
+  cómo se corrige, con un ejemplo de código vulnerable y otro corregido. Están ordenadas de más a menos grave.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Lección</th><th>Lenguajes</th><th>Severidad</th><th>CWE</th></tr></thead>
+  <tbody>
+  {% for x in lessons %}
+    <tr>
+      <td><a href="/aprende/{{ x.slug }}">{{ x.name }}</a>{% if x.heuristic %} <span class="muted">(heurística)</span>{% endif %}</td>
+      <td class="muted">{{ x.lang }}</td>
+      <td><span class="sev sev-{{ x.sev_class }}">{{ x.severity|capitalize }}</span></td>
+      <td class="muted">{{ x.meta.cwe|join(", ") }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="muted">Las reglas de Python analizan el árbol sintáctico y siguen el dato entre funciones de un mismo archivo.
+  Las heurísticas buscan patrones de texto y tienen menor confianza.</p>
+<div class="cta"><a class="btn primary" href="/login">Analizar mi código</a></div>
+{% endblock %}

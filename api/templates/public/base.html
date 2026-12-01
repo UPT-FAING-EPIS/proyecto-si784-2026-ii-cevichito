@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ origin }}{{ path }}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="{{ og_type|default('website') }}">
+<meta property="og:site_name" content="SAST Studio">
+<meta property="og:locale" content="es_PE">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ origin }}{{ path }}">
+<meta property="og:image" content="{{ origin }}/og-sast-studio.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SAST Studio: aprende a corregir vulnerabilidades en tu código">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/plain" title="Resumen para asistentes de IA" href="/llms.txt">
+<script type="application/ld+json">{{ jsonld }}</script>
+<style>
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--muted:#f4f4f7;--fg:#1f1633;--mfg:#5d576b;--border:#e4e3ea;--primary:#150f23;--pfg:#fff;--phover:#2a2240;--ring:#3b6fd9;--crit-bg:#fce8eb;--crit:#9a1b30;--high-bg:#fdede2;--high:#94350f;--med-bg:#fbf3d5;--med:#7a4a06;--low-bg:#e7effb;--low:#1d4b98;--info-bg:#efeef3;--info:#4a4558;--ok:#1d6a37;--sans:-apple-system,system-ui,"Segoe UI",Rubik,Helvetica,Arial,sans-serif;--mono:Monaco,Menlo,"Ubuntu Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15121c;--surface:#1c1825;--muted:#252030;--fg:#edecf1;--mfg:#a7a3b3;--border:#342e43;--primary:#f1f0f5;--pfg:#150f23;--phover:#d9d7e2;--ring:#8fb5f2;--crit-bg:#3b1620;--crit:#ffa5b3;--high-bg:#3a2114;--high:#ffb07d;--med-bg:#352a10;--med:#f0cd6a;--low-bg:#152541;--low:#a2c5ff;--info-bg:#27232f;--info:#c7c3d1;--ok:#7fd6a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans)}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+header.top{border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.brand img{width:26px;height:26px}
+nav.main{display:flex;gap:20px;align-items:center;font-size:15px}
+nav.main a{text-decoration:none;color:var(--mfg)}nav.main a:hover{color:var(--fg)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:10px 16px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--border)}
+.btn.primary{background:var(--primary);color:var(--pfg);border-color:var(--primary)}.btn.primary:hover{background:var(--phover)}
+nav.main .btn.primary{color:var(--pfg);padding:7px 14px}
+main{padding-block:40px 64px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h2{font-size:24px;line-height:1.25;margin:48px 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:24px 0 8px}
+p,li{max-width:70ch}
+.lead{font-size:19px;color:var(--mfg);max-width:62ch}
+.muted{color:var(--mfg)}
+code{font-family:var(--mono);font-size:.9em;background:var(--muted);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:14px;line-height:1.55;background:var(--muted);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:0}
+pre code{background:none;padding:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{border:1px solid var(--border);border-radius:10px;padding:18px 20px;background:var(--surface);min-width:0}
+.card h3{margin-top:0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.stat{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sev{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.sev-critica{background:var(--crit-bg);color:var(--crit)}.sev-alta{background:var(--high-bg);color:var(--high)}.sev-media{background:var(--med-bg);color:var(--med)}.sev-baja{background:var(--low-bg);color:var(--low)}.sev-informativa{background:var(--info-bg);color:var(--info)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:13px;color:var(--mfg);font-weight:600;background:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.examples{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.examples figure{margin:0;min-width:0}
+.examples figcaption{font-weight:600;font-size:14px;margin-bottom:6px}
+.bad figcaption{color:var(--crit)}.good figcaption{color:var(--ok)}
+.crumbs{font-size:14px;color:var(--mfg);margin-bottom:16px}
+.crumbs a{color:var(--mfg)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--mfg);margin-bottom:20px}
+.callout{border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:8px;padding:14px 18px;background:var(--muted)}
+details{border-bottom:1px solid var(--border);padding:12px 0}
+summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid var(--border);padding-block:28px;font-size:14px;color:var(--mfg)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:640px){nav.main a:not(.btn){display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="26" height="26">SAST Studio</a>
+  <nav class="main" aria-label="Principal">
+    <a href="/aprende">Lecciones</a>
+    <a href="{{ repo }}">Código</a>
+    <a class="btn primary" href="/login">Entrar</a>
+  </nav>
+</div></header>
+<main id="contenido" class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer><div class="wrap">
+  <span>SAST Studio · proyecto de Calidad y Pruebas de Software (SI-784), Universidad Privada de Tacna · por {{ author }}</span>
+  <span>Contenido revisado el <time datetime="{{ updated }}">{{ updated }}</time> · <a href="{{ repo }}">Código abierto (MIT)</a></span>
+</div></footer>
+</body>
+</html>

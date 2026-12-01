@@ -1,0 +1,78 @@
+{% extends "public/base.html" %}
+{% set title = "SAST Studio — Aprende a corregir vulnerabilidades en tu código" %}
+{% set description = "Analizador estático de seguridad gratuito que enseña a corregir: explica cada vulnerabilidad (inyección SQL, XSS, secretos…) con su corrección, propone retos y mide tu progreso." %}
+{% set path = "/" %}
+{% block content %}
+<section>
+  <h1>Aprende a corregir las vulnerabilidades de tu código</h1>
+  <p class="lead">SAST Studio es un analizador estático de seguridad pensado para aprender. Revisa tu código sin
+    ejecutarlo, señala lo peligroso y te explica cada hallazgo: qué ocurre, por qué importa y cómo se corrige, con un
+    ejemplo vulnerable y otro corregido. Después practicas con retos y mides cuánto mejoras entre un escaneo y el
+    siguiente.</p>
+  <div class="cta">
+    <a class="btn primary" href="/login">Analizar mi código gratis</a>
+    <a class="btn" href="/aprende">Ver las {{ lessons|length }} lecciones</a>
+  </div>
+</section>
+
+<h2>Qué hace</h2>
+<div class="grid">
+  <div class="card"><h3>Explica cada hallazgo</h3><p class="muted">Qué ocurre, por qué es peligroso y cómo corregirlo, con el recorrido del dato desde la entrada del usuario hasta la línea peligrosa, y su CWE y OWASP Top 10.</p></div>
+  <div class="card"><h3>Te hace practicar</h3><p class="muted">{{ retos|length }} retos de corrección: arreglas código vulnerable en el navegador y el propio analizador comprueba si lo corregiste de verdad.</p></div>
+  <div class="card"><h3>Mide tu progreso</h3><p class="muted">Guarda el historial de cada proyecto: qué hallazgos son nuevos, cuáles corregiste y cuáles siguen ahí, aunque el código cambie de línea.</p></div>
+  <div class="card"><h3>Tu código no sale de tu servidor</h3><p class="muted">Es gratuito y de código abierto. Se instala con Docker y PostgreSQL, y también funciona dentro de VS Code.</p></div>
+</div>
+
+<h2>Cómo funciona</h2>
+<ol>
+  <li><strong>Escanea.</strong> Pega código, sube un ZIP o indica un repositorio público de GitHub.</li>
+  <li><strong>Entiende.</strong> Abre cada hallazgo y lee la explicación con el ejemplo corregido.</li>
+  <li><strong>Corrige.</strong> Arregla tu código o resuelve un reto; la ayuda llega por pasos: pista, explicación y solución.</li>
+  <li><strong>Comprueba.</strong> Vuelve a escanear: verás qué corregiste y qué falta.</li>
+</ol>
+
+<h2>Cuánto detecta</h2>
+<p>Medido sobre el corpus neutral <a href="https://github.com/OWASP-Benchmark/BenchmarkPython">OWASP Benchmark for Python</a>
+  (1230 casos), con la métrica de OWASP (índice de Youden: aciertos menos falsos positivos).</p>
+<div class="grid">
+  <div class="card"><div class="stat">+20</div><div class="muted">SAST Studio, media en 14 categorías</div></div>
+  <div class="card"><div class="stat">+17</div><div class="muted">Bandit 1.9.4</div></div>
+  <div class="card"><div class="stat">+4</div><div class="muted">Semgrep CE con reglas públicas</div></div>
+  <div class="card"><div class="stat">+100</div><div class="muted">SAST Studio en inyección SQL: todos los casos vulnerables y ningún falso positivo</div></div>
+</div>
+<p class="muted">Método completo y debilidades medidas en el <a href="{{ repo }}/blob/main/docs/benchmark.md">informe del benchmark</a>.</p>
+
+<h2>Para quién es</h2>
+<div class="grid">
+  <div class="card"><h3>Estudiantes</h3><p class="muted">Para aprender a reconocer y corregir fallos de seguridad en sus propios proyectos.</p></div>
+  <div class="card"><h3>Docentes</h3><p class="muted">Para revisar la seguridad de las entregas sin leerlas línea a línea, y dar retroalimentación concreta.</p></div>
+  <div class="card"><h3>Cursos y laboratorios</h3><p class="muted">Se instala en el servidor de la institución y no envía el código de nadie a terceros.</p></div>
+</div>
+
+<h2>Lecciones de seguridad</h2>
+<p>Cada regla del analizador tiene su lección pública: qué es la vulnerabilidad, cómo corregirla y un ejemplo.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Lección</th><th>Severidad</th><th>Referencia</th></tr></thead>
+  <tbody>
+  {% for x in lessons %}
+    <tr><td><a href="/aprende/{{ x.slug }}">{{ x.name }}</a> <span class="muted">· {{ x.lang_short }}</span></td>
+      <td><span class="sev sev-{{ x.sev_class }}">{{ x.severity|capitalize }}</span></td>
+      <td class="muted">{{ x.meta.cwe|join(", ") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Qué no hace</h2>
+<ul>
+  <li>No pretende detectar más que Semgrep Pro, CodeQL o SonarQube: su objetivo es enseñar a corregir.</li>
+  <li>En Python sigue el dato entre funciones de un mismo archivo, pero no entre archivos distintos.</li>
+  <li>Fuera de Python (JavaScript, PHP, Java, Go, Ruby, C#) usa reglas heurísticas de menor confianza.</li>
+</ul>
+
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿Cuánto cuesta?</summary><p>Nada. Es de código abierto (licencia MIT) y esta instancia es gratuita. Solo necesitas una cuenta de Google para guardar tus proyectos.</p></details>
+<details><summary>¿Mi código se comparte con alguien?</summary><p>No. El código que subes se analiza en el servidor y se borra al terminar el escaneo; de cada hallazgo solo se guardan unas líneas de contexto, con los secretos enmascarados. Si lo instalas tú, nada sale de tu servidor.</p></details>
+<details><summary>¿Qué lenguajes analiza?</summary><p>Python con análisis completo. JavaScript, TypeScript, PHP, Java, Kotlin, Go, Ruby y C# con reglas heurísticas.</p></details>
+<details><summary>¿En qué se diferencia de Bandit o Semgrep?</summary><p>Esas herramientas avisan del fallo con un mensaje corto. SAST Studio además explica cómo corregirlo, propone retos para practicar y recuerda tu progreso entre escaneos.</p></details>
+<details><summary>¿Se puede usar dentro de VS Code?</summary><p>Sí. La <a href="{{ repo }}/tree/main/vscode-extension">extensión de VS Code</a> marca los hallazgos en el editor e incluye un agente de IA que te guía para corregirlos.</p></details>
+{% endblock %}
