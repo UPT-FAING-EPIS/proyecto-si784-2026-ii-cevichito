@@ -274,7 +274,7 @@ Cómo ejecutarlas en local: [`docs/pruebas/README.md`](docs/pruebas/README.md).
 | **Historial** | Cada escaneo queda guardado; cada issue conserva su historial de cambios de estado, triage y comentarios, y se reconoce entre escaneos por su huella `sastfp/v1`. | tablas `scans`, `issues`, `occurrences`, `issue_events` |
 | **Caché** | Si llega el mismo código con las mismas reglas, se reutiliza el resultado (7 días) en vez de volver a analizarlo. | `api/services/result_cache.py`, tabla `scan_result_cache` |
 | **Logs** | Logs en JSON por stdout con `request_id`, ruta, estado y duración de cada petición; auditoría de inicios de sesión, denegaciones y borrados. | `api/logging_setup.py`, `api/services/audit.py`, tabla `audit_log` |
-| **Telemetría** | Dashboard de uso del producto (`/uso`): usuarios activos, escaneos por día, tiempos (mediana y p95), tasa de fallos, reglas más frecuentes y retos. Además `/healthz` y `/readyz` para el monitoreo de Render. | `api/services/usage_service.py`, `web/src/pages/Usage.tsx` |
+| **Telemetría** | Dashboard de uso del producto (`/uso`): usuarios activos, escaneos por día, tiempos (mediana y p95), tasa de fallos, reglas más frecuentes y retos. Además `/healthz` y `/readyz` para el monitoreo de Render. | `api/services/usage_service.py`, `web/src/pages/Usage.tsx`, [reporte de telemetría](docs/telemetria/README.md) |
 
 ## Integraciones con aplicaciones externas
 
