@@ -1,0 +1,111 @@
+{
+  "name": "sast-studio",
+  "displayName": "SAST Studio",
+  "description": "Analizador estático de seguridad que enseña a corregir: marca las vulnerabilidades en el editor, explica cada una con su corrección e incluye una skill y un agente de IA que te ayudan a arreglarlas.",
+  "version": "1.0.0",
+  "publisher": "nestorsnibz",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/UPT-FAING-EPIS/proyecto-si784-2026-ii-cevichito"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": ["Linters", "Education", "AI"],
+  "keywords": ["seguridad", "sast", "owasp", "cwe", "python", "vulnerabilidades"],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescriptreact",
+    "onLanguage:php",
+    "onLanguage:java",
+    "onLanguage:go",
+    "onLanguage:ruby",
+    "onLanguage:csharp"
+  ],
+  "contributes": {
+    "commands": [
+      { "command": "sastStudio.scanFile", "title": "Escanear archivo actual", "category": "SAST Studio", "icon": "$(shield)" },
+      { "command": "sastStudio.scanWorkspace", "title": "Escanear el proyecto", "category": "SAST Studio" },
+      { "command": "sastStudio.explain", "title": "Estudiar una regla", "category": "SAST Studio" },
+      { "command": "sastStudio.installAgent", "title": "Instalar la skill y el agente en este proyecto", "category": "SAST Studio" },
+      { "command": "sastStudio.clear", "title": "Borrar los hallazgos mostrados", "category": "SAST Studio" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "sastStudio.scanFile", "group": "navigation", "when": "resourceScheme == file" }
+      ],
+      "commandPalette": [
+        { "command": "sastStudio.explain" }
+      ]
+    },
+    "configuration": {
+      "title": "SAST Studio",
+      "properties": {
+        "sastStudio.pythonPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Intérprete de Python con el motor instalado (`pip install ...`). Si se deja vacío, se busca en el `.venv` del proyecto y en el PATH."
+        },
+        "sastStudio.scanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Escanear el archivo al guardarlo."
+        },
+        "sastStudio.scanOnOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Escanear el archivo al abrirlo."
+        },
+        "sastStudio.minConfidence": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "enumDescriptions": ["Todo, incluidas las reglas heurísticas", "Confianza media o alta", "Solo confianza alta"],
+          "default": "low",
+          "description": "Confianza mínima de los hallazgos que se muestran."
+        },
+        "sastStudio.docsBaseUrl": {
+          "type": "string",
+          "default": "https://github.com/UPT-FAING-EPIS/proyecto-si784-2026-ii-cevichito/blob/main/docs/rules",
+          "description": "Dirección base de la documentación de las reglas (enlace del código de cada hallazgo)."
+        }
+      }
+    },
+    "languageModelTools": [
+      {
+        "name": "sast-studio_escanear",
+        "toolReferenceName": "sastEscanear",
+        "displayName": "Escanear con SAST Studio",
+        "userDescription": "Busca vulnerabilidades de seguridad en un archivo o carpeta del proyecto.",
+        "modelDescription": "Analiza con SAST Studio un archivo o carpeta del proyecto (o el archivo activo si no se da ruta) y devuelve en JSON los hallazgos de seguridad: regla, severidad, archivo, línea, mensaje, cómo corregirlo y el recorrido del dato. Úsala antes de proponer una corrección y otra vez después para comprobar que el hallazgo desapareció.",
+        "canBeReferencedInPrompt": true,
+        "tags": ["seguridad", "sast"],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Ruta del archivo o carpeta, relativa a la raíz del proyecto. Vacía = archivo activo."
+            }
+          }
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "test": "tsc -p . && node --test \"out/test/**/*.test.js\"",
+    "package": "vsce package --no-dependencies -o sast-studio.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.6",
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "3.2.1",
+    "typescript": "5.6.3"
+  }
+}

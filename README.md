@@ -285,15 +285,29 @@ Cómo ejecutarlas en local: [`docs/pruebas/README.md`](docs/pruebas/README.md).
 | **GitHub** | Analizar un repositorio público: descarga el código por la API de GitHub. | `api/services/github_fetch.py` |
 | **GitHub Code Scanning** y DefectDojo | Los informes se exportan en SARIF 2.1.0 para subirlos a esas plataformas. | `sast/reports/` |
 
+### Plugin de VS Code, skill y agente
+
+| Pieza | Qué hace | Dónde está |
+|---|---|---|
+| **Extensión de VS Code** | Marca los hallazgos en el editor al abrir y guardar, los explica al pasar el ratón, abre la lección de cada regla y ofrece acciones rápidas (ver cómo corregir, pedir al agente que lo corrija, ignorar con motivo). Usa el motor en el equipo del usuario: el código no sale de su máquina. | `vscode-extension/` |
+| **Herramienta `#sastEscanear`** | Los agentes de IA del editor (Copilot u otros) escanean archivos por sí mismos con SAST Studio. | `vscode-extension/src/extension.ts` |
+| **Skill `sast-studio`** | Escanea, corrige con el cambio mínimo y vuelve a escanear para comprobarlo. Para Copilot (`.github/skills/`) y Claude (`.claude/skills/`). | `.github/skills/sast-studio/SKILL.md` |
+| **Agente «Tutor de seguridad»** | Enseña a corregir: primero da pistas, luego explica y solo al final corrige, si se lo piden. | `.github/agents/tutor-seguridad.agent.md`, `.claude/agents/tutor-seguridad.md` |
+
+Instalación: descarga `sast-studio.vsix` del último *release* (o del artefacto
+`extension-vscode` de la CI) y ejecuta `code --install-extension sast-studio.vsix`. Después,
+en VS Code, el comando **SAST Studio: Instalar la skill y el agente en este proyecto** copia la
+skill y el agente a cualquier proyecto. Detalles en [`vscode-extension/README.md`](vscode-extension/README.md).
+
 ## Automatizaciones en GitHub Actions
 
 | Workflow | Qué hace | Reporte |
 |---|---|---|
-| `ci-quality.yml` | Pruebas del backend (SQLite y PostgreSQL), web y autoanálisis con Bandit | cobertura, SARIF |
+| `ci-quality.yml` | Pruebas del backend (SQLite y PostgreSQL), web, extensión de VS Code (pruebas y `.vsix`) y autoanálisis con Bandit | cobertura, SARIF, `extension-vscode` |
 | `pruebas.yml` | Unitarias con mutación, integración, sistema, interfaz y aceptación | `reportes-de-pruebas` |
 | `analisis-estatico.yml` | SonarCloud, Semgrep y Snyk (en los repositorios del curso) | `reporte-calidad`: Bugs, Vulnerabilities, Security Hotspots y hallazgos superados |
 | `infra.yml` | Terraform de Render y Neon: validar, probar, planificar y aplicar | `reporte-infra`: pruebas superadas y costo mensual |
-| `release.yml` | Con una etiqueta `vX.Y.Z`: pruebas, imagen en ghcr.io, release y despliegue en Render | release en GitHub |
+| `release.yml` | Con una etiqueta `vX.Y.Z`: pruebas, imagen en ghcr.io, release con la extensión `.vsix` y despliegue en Render | release en GitHub |
 | `documentacion.yml` | Diccionario de datos y diagramas en este README; documentación técnica en GitHub Pages | GitHub Pages |
 | — | Dashboard de uso del producto en la aplicación: página `/uso` (administradores en `ADMIN_EMAILS`) | — |
 

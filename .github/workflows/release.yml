@@ -91,15 +91,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Empaquetar la extensión de VS Code
+        if: hashFiles('vscode-extension/package.json') != ''
+        working-directory: vscode-extension
+        run: |
+          npm ci --no-audit --no-fund
+          npm run compile
+          npm run package
       - name: Crear el release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           printf 'Imagen Docker: `%s:%s`\n\n' "${{ needs.imagen.outputs.imagen }}" "$TAG" > notas.md
+          if [ -f vscode-extension/sast-studio.vsix ]; then
+            printf 'Extensión de VS Code: descarga `sast-studio.vsix` e instálala con `code --install-extension sast-studio.vsix`.\n\n' >> notas.md
+          fi
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release edit "$TAG" --notes-file notas.md
           else
             gh release create "$TAG" --title "SAST Studio $TAG" --generate-notes --notes-file notas.md
+          fi
+          if [ -f vscode-extension/sast-studio.vsix ]; then
+            gh release upload "$TAG" vscode-extension/sast-studio.vsix --clobber
           fi
 
   despliegue:

@@ -87,6 +87,38 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  extension-vscode:
+    name: Extensión de VS Code (pruebas y .vsix)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Motor de SAST Studio (para la prueba de extremo a extremo)
+        run: |
+          pip install -r requirements.lock
+          pip install -e . --no-deps
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: vscode-extension/package-lock.json
+      - name: Pruebas y empaquetado
+        working-directory: vscode-extension
+        env:
+          SAST_PYTHON: python
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-vscode
+          path: vscode-extension/sast-studio.vsix
+
   autoanalisis:
     name: Autoanálisis (SAST Studio + Bandit)
     runs-on: ubuntu-latest
